@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import MovieCard from "./MovieCard.jsx";
 import "./index.css";
 
@@ -18,10 +18,30 @@ function App() {
   const [yearFrom, setYearFrom] = useState("");
   const [yearTo, setYearTo] = useState("");
 
+  const [history, setHistory] = useState(() => {
+    try {
+      const saved = JSON.parse(
+        localStorage.getItem("movieHistory") || "[]"
+      );
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem(
+      "movieHistory",
+      JSON.stringify(history)
+    );
+  }, [history]);
+
   async function fetchMovies(searchQuery, pageNumber = 1) {
     if (status === "loading") return;
 
-    if (!searchQuery.trim()) {
+    const value = searchQuery.trim();
+
+    if (!value) {
       setMovies([]);
       setStatus("error");
       setError("Введите название фильма");
@@ -39,7 +59,7 @@ function App() {
 
       const response = await fetch(
         `https://www.omdbapi.com/?s=${encodeURIComponent(
-          searchQuery.trim()
+          value
         )}&page=${pageNumber}&apikey=${API_KEY}`
       );
 
@@ -63,8 +83,18 @@ function App() {
       setMovies(data.Search || []);
       setTotalResults(Number(data.totalResults) || 0);
       setPage(pageNumber);
-      setActiveQuery(searchQuery.trim());
+      setActiveQuery(value);
       setStatus("success");
+
+      if (pageNumber === 1) {
+        setHistory((prev) => [
+          value,
+          ...prev.filter(
+            (item) =>
+              item.toLowerCase() !== value.toLowerCase()
+          ),
+        ].slice(0, 5));
+      }
     } catch (err) {
       setMovies([]);
       setStatus("error");
@@ -135,6 +165,34 @@ function App() {
           Сбросить
         </button>
       </div>
+
+      {history.length > 0 && (
+        <div className="history">
+          <p>Недавние запросы</p>
+
+          <div className="history-list">
+            {history.map((item) => (
+              <button
+                key={item}
+                disabled={status === "loading"}
+                onClick={() => {
+                  setQuery(item);
+                  fetchMovies(item, 1);
+                }}
+              >
+                {item}
+              </button>
+            ))}
+
+            <button
+              className="history-clear"
+              onClick={() => setHistory([])}
+            >
+              Очистить
+            </button>
+          </div>
+        </div>
+      )}
 
       {status === "idle" && (
         <p className="message">

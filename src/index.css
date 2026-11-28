@@ -247,6 +247,53 @@ button:disabled {
   background: #41434c;
 }
 
+/* История поиска */
+
+.history {
+  max-width: 700px;
+  margin: 0 auto 30px;
+}
+
+.history p {
+  color: #9699a3;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+
+.history-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.history-list button {
+  background: #292b32;
+  color: #e5e5e5;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: normal;
+}
+
+.history-list button:hover {
+  background: #41434c;
+}
+
+.history-list .history-clear {
+  color: #f87171;
+}
+
+@media (max-width: 500px) {
+  .year-filters {
+    flex-wrap: wrap;
+  }
+
+  .year-filters input {
+    flex: 1;
+    width: 40%;
+  }
+}
+
+
 /* Адаптация под телефон */
 
 @media (max-width: 500px) {
