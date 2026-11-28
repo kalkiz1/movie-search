@@ -182,4 +182,21 @@ button:disabled {
   .search-form button {
     padding: 12px;
   }
+
+  .movie-plot {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #b4b6bf;
+    margin-top: 14px;
+  }
+
+  .plot-loading {
+    padding: 16px 0;
+  }
+
+  .spinner--small {
+    width: 20px;
+    height: 20px;
+    border-width: 2px;
+  }
 }
