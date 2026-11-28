@@ -293,6 +293,13 @@ button:disabled {
   }
 }
 
+.search-hint {
+  text-align: center;
+  color: #9699a3;
+  font-size: 13px;
+  margin: -22px auto 28px;
+}
+
 
 /* Адаптация под телефон */
 

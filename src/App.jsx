@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import MovieCard from "./MovieCard.jsx";
 import "./index.css";
 
@@ -18,12 +18,18 @@ function App() {
   const [yearFrom, setYearFrom] = useState("");
   const [yearTo, setYearTo] = useState("");
 
+  const timerRef = useRef(null);
+  const requestRef = useRef(null);
+
   const [history, setHistory] = useState(() => {
     try {
       const saved = JSON.parse(
         localStorage.getItem("movieHistory") || "[]"
       );
-      return Array.isArray(saved) ? saved : [];
+
+      return Array.isArray(saved)
+        ? saved.filter((item) => typeof item === "string")
+        : [];
     } catch {
       return [];
     }
@@ -36,17 +42,21 @@ function App() {
     );
   }, [history]);
 
-  async function fetchMovies(searchQuery, pageNumber = 1) {
-    if (status === "loading") return;
-
+  const fetchMovies = useCallback(async (searchQuery, pageNumber = 1) => {
     const value = searchQuery.trim();
+
+    requestRef.current?.abort();
 
     if (!value) {
       setMovies([]);
-      setStatus("error");
-      setError("Введите название фильма");
+      setTotalResults(0);
+      setStatus("idle");
+      setError(null);
       return;
     }
+
+    const controller = new AbortController();
+    requestRef.current = controller;
 
     setStatus("loading");
     setError(null);
@@ -60,7 +70,10 @@ function App() {
       const response = await fetch(
         `https://www.omdbapi.com/?s=${encodeURIComponent(
           value
-        )}&page=${pageNumber}&apikey=${API_KEY}`
+        )}&page=${pageNumber}&apikey=${API_KEY}`,
+        {
+          signal: controller.signal,
+        }
       );
 
       if (!response.ok) {
@@ -68,6 +81,8 @@ function App() {
       }
 
       const data = await response.json();
+
+      if (controller.signal.aborted) return;
 
       if (data.Error) {
         if (data.Error === "Movie not found!") {
@@ -96,15 +111,56 @@ function App() {
         ].slice(0, 5));
       }
     } catch (err) {
+      if (controller.signal.aborted) return;
+
       setMovies([]);
       setStatus("error");
       setError(err.message);
     }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      clearTimeout(timerRef.current);
+      requestRef.current?.abort();
+    };
+  }, []);
+
+  function handleQueryChange(e) {
+    const value = e.target.value;
+
+    setQuery(value);
+
+    clearTimeout(timerRef.current);
+    requestRef.current?.abort();
+
+    if (!value.trim()) {
+      setMovies([]);
+      setTotalResults(0);
+      setStatus("idle");
+      setError(null);
+      return;
+    }
+
+    setStatus("idle");
+
+    timerRef.current = setTimeout(() => {
+      fetchMovies(value, 1);
+    }, 500);
   }
 
   function handleSubmit(e) {
     e.preventDefault();
+
+    clearTimeout(timerRef.current);
     fetchMovies(query, 1);
+  }
+
+  function handleHistoryClick(item) {
+    clearTimeout(timerRef.current);
+
+    setQuery(item);
+    fetchMovies(item, 1);
   }
 
   const totalPages = Math.min(
@@ -133,13 +189,17 @@ function App() {
           type="text"
           placeholder="Введите название фильма..."
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={handleQueryChange}
         />
 
         <button disabled={status === "loading"}>
           {status === "loading" ? "Поиск..." : "Найти"}
         </button>
       </form>
+
+      <p className="search-hint">
+        Поиск запускается автоматически при вводе названия
+      </p>
 
       <div className="year-filters">
         <input
@@ -174,11 +234,7 @@ function App() {
             {history.map((item) => (
               <button
                 key={item}
-                disabled={status === "loading"}
-                onClick={() => {
-                  setQuery(item);
-                  fetchMovies(item, 1);
-                }}
+                onClick={() => handleHistoryClick(item)}
               >
                 {item}
               </button>
@@ -196,7 +252,9 @@ function App() {
 
       {status === "idle" && (
         <p className="message">
-          Введите название фильма и нажмите «Найти».
+          {query.trim()
+            ? "Ожидание завершения ввода..."
+            : "Введите название фильма."}
         </p>
       )}
 
