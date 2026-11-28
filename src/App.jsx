@@ -15,6 +15,9 @@ function App() {
   const [totalResults, setTotalResults] = useState(0);
   const [activeQuery, setActiveQuery] = useState("");
 
+  const [yearFrom, setYearFrom] = useState("");
+  const [yearTo, setYearTo] = useState("");
+
   async function fetchMovies(searchQuery, pageNumber = 1) {
     if (status === "loading") return;
 
@@ -79,6 +82,15 @@ function App() {
     Math.ceil(totalResults / 10)
   );
 
+  const filteredMovies = movies.filter((movie) => {
+    const year = parseInt(movie.Year, 10);
+
+    return (
+      (!yearFrom || year >= Number(yearFrom)) &&
+      (!yearTo || year <= Number(yearTo))
+    );
+  });
+
   return (
     <main className="container">
       <header className="header">
@@ -98,6 +110,31 @@ function App() {
           {status === "loading" ? "Поиск..." : "Найти"}
         </button>
       </form>
+
+      <div className="year-filters">
+        <input
+          type="number"
+          placeholder="Год от"
+          value={yearFrom}
+          onChange={(e) => setYearFrom(e.target.value)}
+        />
+
+        <input
+          type="number"
+          placeholder="Год до"
+          value={yearTo}
+          onChange={(e) => setYearTo(e.target.value)}
+        />
+
+        <button
+          onClick={() => {
+            setYearFrom("");
+            setYearTo("");
+          }}
+        >
+          Сбросить
+        </button>
+      </div>
 
       {status === "idle" && (
         <p className="message">
@@ -123,11 +160,18 @@ function App() {
       {status === "success" && movies.length > 0 && (
         <>
           <p className="results-count">
-            Найдено: {totalResults}
+            Найдено: {totalResults} · На странице:{" "}
+            {filteredMovies.length}
           </p>
 
+          {filteredMovies.length === 0 && (
+            <p className="message">
+              На этой странице нет фильмов выбранных годов.
+            </p>
+          )}
+
           <div className="movie-list">
-            {movies.map((movie) => (
+            {filteredMovies.map((movie) => (
               <MovieCard
                 key={movie.imdbID}
                 movie={movie}
