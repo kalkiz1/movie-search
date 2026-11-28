@@ -165,6 +165,65 @@ button:disabled {
   }
 }
 
+/* Описание фильмов */
+
+.movie-info .movie-plot {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #b4b6bf;
+  margin-top: 14px;
+}
+
+.plot-loading {
+  padding: 16px 0;
+}
+
+.spinner--small {
+  width: 20px;
+  height: 20px;
+  border-width: 2px;
+}
+
+/* Количество результатов */
+
+.results-count {
+  color: #9699a3;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+/* Пагинация */
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-top: 40px;
+  margin-bottom: 40px;
+  width: 100%;
+}
+
+.pagination button {
+  min-width: 180px;
+  padding: 14px 20px;
+}
+
+.pagination span {
+  font-size: 15px;
+  font-weight: 600;
+  color: #9699a3;
+  white-space: nowrap;
+}
+
+.pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Адаптация под телефон */
+
 @media (max-width: 500px) {
   .container {
     padding: 24px 16px;
@@ -183,20 +242,27 @@ button:disabled {
     padding: 12px;
   }
 
-  .movie-plot {
+  .movie-info {
+    padding: 12px;
+  }
+
+  .movie-info h3 {
+    font-size: 14px;
+  }
+
+  .pagination {
+    gap: 10px;
+    margin-top: 24px;
+    margin-bottom: 20px;
+  }
+
+  .pagination button {
+    min-width: 0;
+    padding: 12px;
+    font-size: 12px;
+  }
+
+  .pagination span {
     font-size: 13px;
-    line-height: 1.6;
-    color: #b4b6bf;
-    margin-top: 14px;
-  }
-
-  .plot-loading {
-    padding: 16px 0;
-  }
-
-  .spinner--small {
-    width: 20px;
-    height: 20px;
-    border-width: 2px;
   }
 }

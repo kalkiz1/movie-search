@@ -11,7 +11,11 @@ function App() {
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState(null);
 
-  async function fetchMovies(searchQuery) {
+  const [page, setPage] = useState(1);
+  const [totalResults, setTotalResults] = useState(0);
+  const [activeQuery, setActiveQuery] = useState("");
+
+  async function fetchMovies(searchQuery, pageNumber = 1) {
     if (status === "loading") return;
 
     if (!searchQuery.trim()) {
@@ -33,7 +37,7 @@ function App() {
       const response = await fetch(
         `https://www.omdbapi.com/?s=${encodeURIComponent(
           searchQuery.trim()
-        )}&apikey=${API_KEY}`
+        )}&page=${pageNumber}&apikey=${API_KEY}`
       );
 
       if (!response.ok) {
@@ -45,6 +49,7 @@ function App() {
       if (data.Error) {
         if (data.Error === "Movie not found!") {
           setMovies([]);
+          setTotalResults(0);
           setStatus("success");
           return;
         }
@@ -53,6 +58,9 @@ function App() {
       }
 
       setMovies(data.Search || []);
+      setTotalResults(Number(data.totalResults) || 0);
+      setPage(pageNumber);
+      setActiveQuery(searchQuery.trim());
       setStatus("success");
     } catch (err) {
       setMovies([]);
@@ -63,8 +71,13 @@ function App() {
 
   function handleSubmit(e) {
     e.preventDefault();
-    fetchMovies(query);
+    fetchMovies(query, 1);
   }
+
+  const totalPages = Math.min(
+    100,
+    Math.ceil(totalResults / 10)
+  );
 
   return (
     <main className="container">
@@ -94,7 +107,7 @@ function App() {
 
       {status === "loading" && (
         <div className="loading">
-          <div className="spinner"></div>
+          <div className="spinner" />
           <p>Загрузка...</p>
         </div>
       )}
@@ -108,14 +121,44 @@ function App() {
       )}
 
       {status === "success" && movies.length > 0 && (
-        <div className="movie-list">
-          {movies.map((movie) => (
-            <MovieCard
-              key={movie.imdbID}
-              movie={movie}
-            />
-          ))}
-        </div>
+        <>
+          <p className="results-count">
+            Найдено: {totalResults}
+          </p>
+
+          <div className="movie-list">
+            {movies.map((movie) => (
+              <MovieCard
+                key={movie.imdbID}
+                movie={movie}
+              />
+            ))}
+          </div>
+
+          <div className="pagination">
+            <button
+              disabled={page <= 1}
+              onClick={() =>
+                fetchMovies(activeQuery, page - 1)
+              }
+            >
+              ← Предыдущая
+            </button>
+
+            <span>
+              {page} / {totalPages}
+            </span>
+
+            <button
+              disabled={page >= totalPages}
+              onClick={() =>
+                fetchMovies(activeQuery, page + 1)
+              }
+            >
+              Следующая →
+            </button>
+          </div>
+        </>
       )}
     </main>
   );
